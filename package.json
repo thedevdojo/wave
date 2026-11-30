@@ -11,7 +11,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "laravel-vite-plugin": "^3.2",
     "tailwindcss": "^4.1.12",
-    "vite": "^8.3"
+    "vite": "^8.4"
   },
   "overrides": {
     "@tailwindcss/typography": {
