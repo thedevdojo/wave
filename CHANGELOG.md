@@ -4,6 +4,13 @@ Notable changes to Wave. The format is based on [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [3.7.4] - 2026-12-02
+
+### Changed
+
+- Requires `devdojo/auth` 3.0.1. When someone signs in with a social provider to an account whose email was never verified, auth marks the email as verified and removes the account's password, "remember me" logins and two-factor setup. Wave also removes the account's API keys and tells the user, who can set a new password with "Forgot password". Accounts with a verified email keep their password and API keys ([#491])
+- With email verification turned off (the default), accounts created with email and password have no verified email, so their first social sign in removes their password and API keys ([#491])
+
 ## [3.7.3] - 2026-11-17
 
 ### Fixed
@@ -267,7 +274,8 @@ Wave now runs on Laravel 13, Livewire 4 and Filament 5. Folio, Volt and the them
 
 The full list of changes is in the [3.2.0 release notes](https://github.com/thedevdojo/wave/releases/tag/3.2.0).
 
-[Unreleased]: https://github.com/thedevdojo/wave/compare/3.7.3...HEAD
+[Unreleased]: https://github.com/thedevdojo/wave/compare/3.7.4...HEAD
+[3.7.4]: https://github.com/thedevdojo/wave/compare/3.7.3...3.7.4
 [3.7.3]: https://github.com/thedevdojo/wave/compare/3.7.2...3.7.3
 [3.7.2]: https://github.com/thedevdojo/wave/compare/3.7.1...3.7.2
 [3.7.1]: https://github.com/thedevdojo/wave/compare/3.7.0...3.7.1
@@ -349,3 +357,4 @@ The full list of changes is in the [3.2.0 release notes](https://github.com/thed
 [#485]: https://github.com/thedevdojo/wave/pull/485
 [#486]: https://github.com/thedevdojo/wave/pull/486
 [#488]: https://github.com/thedevdojo/wave/pull/488
+[#491]: https://github.com/thedevdojo/wave/pull/491
