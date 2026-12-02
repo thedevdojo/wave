@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\Compilers\BladeCompiler;
@@ -168,7 +169,32 @@ class WaveServiceProvider extends ServiceProvider
 
         $this->registerWaveFolioDirectory();
         $this->registerWaveComponentDirectory();
+        $this->useFileSessionsUntilMigrated();
         $this->registerWebMiddleware();
+    }
+
+    /**
+     * The installer runs the migrations, so until then there is no sessions table and
+     * database sessions would fail every request, including the installer itself.
+     */
+    protected function useFileSessionsUntilMigrated(): void
+    {
+        if (config('session.driver') !== 'database') {
+            return;
+        }
+
+        try {
+            // A missing table isn't cached, so the check repeats until the migrations ran
+            $migrated = Cache::rememberForever('wave_sessions_table_exists', function () {
+                return Schema::connection(config('session.connection'))->hasTable(config('session.table', 'sessions')) ?: null;
+            });
+        } catch (Exception) {
+            $migrated = false;
+        }
+
+        if (! $migrated) {
+            config(['session.driver' => 'file']);
+        }
     }
 
     /**
