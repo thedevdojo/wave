@@ -4,6 +4,13 @@ Notable changes to Wave. The format is based on [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [3.7.5] - 2026-12-02
+
+### Changed
+
+- New installs store sessions in the database (`SESSION_DRIVER=database` in `.env.example`, with a new `sessions` table migration), so a user's sessions can be ended when their account changes hands. Until the migrations have run, Wave uses file sessions so the installer keeps working ([#493])
+- Existing apps keep the session driver set in their `.env`. To switch, run `php artisan migrate` and set `SESSION_DRIVER=database`. Users are signed out once ([#493])
+
 ## [3.7.4] - 2026-12-02
 
 ### Changed
@@ -274,7 +281,8 @@ Wave now runs on Laravel 13, Livewire 4 and Filament 5. Folio, Volt and the them
 
 The full list of changes is in the [3.2.0 release notes](https://github.com/thedevdojo/wave/releases/tag/3.2.0).
 
-[Unreleased]: https://github.com/thedevdojo/wave/compare/3.7.4...HEAD
+[Unreleased]: https://github.com/thedevdojo/wave/compare/3.7.5...HEAD
+[3.7.5]: https://github.com/thedevdojo/wave/compare/3.7.4...3.7.5
 [3.7.4]: https://github.com/thedevdojo/wave/compare/3.7.3...3.7.4
 [3.7.3]: https://github.com/thedevdojo/wave/compare/3.7.2...3.7.3
 [3.7.2]: https://github.com/thedevdojo/wave/compare/3.7.1...3.7.2
@@ -358,3 +366,4 @@ The full list of changes is in the [3.2.0 release notes](https://github.com/thed
 [#486]: https://github.com/thedevdojo/wave/pull/486
 [#488]: https://github.com/thedevdojo/wave/pull/488
 [#491]: https://github.com/thedevdojo/wave/pull/491
+[#493]: https://github.com/thedevdojo/wave/pull/493
