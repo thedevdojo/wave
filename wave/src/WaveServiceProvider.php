@@ -2,8 +2,10 @@
 
 namespace Wave;
 
+use Devdojo\Auth\Events\UnverifiedAccountClaimed;
 use DevDojo\Themes\Models\Theme;
 use Exception;
+use Filament\Notifications\Notification;
 use Filament\Support\Colors\Color;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
@@ -149,6 +151,19 @@ class WaveServiceProvider extends ServiceProvider
             if (method_exists($roleEvent->model, 'clearUserCache')) {
                 $roleEvent->model->clearUserCache();
             }
+        });
+
+        // Whoever created this account never proved they own the email, so their API keys go
+        // too. Auth has already removed the password, remember token and two factor setup.
+        $event->listen(UnverifiedAccountClaimed::class, function (UnverifiedAccountClaimed $claimed) {
+            $claimed->user->apiKeys()->delete();
+
+            Notification::make()
+                ->title('Signed in with '.ucfirst($claimed->provider))
+                ->body('This account was created with your email address before it was verified, so its password and API keys were removed. Use "Forgot password" if you want to sign in with a password too.')
+                ->info()
+                ->persistent()
+                ->send();
         });
 
         $this->registerWaveFolioDirectory();
