@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -40,4 +41,16 @@ it('keeps the API keys of a verified account a provider is linked to', function 
     $this->assertAuthenticatedAs($account);
     expect($account->apiKeys()->count())->toBe(1);
     Notification::assertNotNotified();
+});
+
+it('ends the database sessions of an unverified account claimed through social login', function () {
+    $account = User::factory()->create(['email' => 'owner@example.test']);
+    config(['session.driver' => 'database']);
+    DB::table('sessions')->insert([
+        'id' => 'signed-in-before-the-claim', 'user_id' => $account->id, 'payload' => '', 'last_activity' => now()->timestamp,
+    ]);
+
+    signInWithGoogleAs('owner@example.test');
+
+    expect(DB::table('sessions')->where('id', 'signed-in-before-the-claim')->exists())->toBeFalse();
 });
