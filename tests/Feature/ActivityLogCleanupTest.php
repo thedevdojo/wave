@@ -68,6 +68,26 @@ test('cleanup command respects retention config', function () {
     expect(ActivityLog::count())->toBe(0);
 });
 
+test('cleanup command deletes old logs when activity logging is disabled', function () {
+    config(['activity.enabled' => false]);
+
+    $user = User::factory()->create();
+
+    ActivityLog::create([
+        'user_id' => $user->id,
+        'action' => 'test',
+        'description' => 'Old log',
+        'ip_address' => '127.0.0.1',
+        'user_agent' => 'Test',
+        'created_at' => now()->subDays(100),
+    ]);
+
+    $this->artisan('activity:clean', ['--days' => 90, '--no-interaction' => true])
+        ->assertSuccessful();
+
+    expect(ActivityLog::count())->toBe(0);
+});
+
 test('cleanup command refuses a retention period that is not a positive number of days', function ($days) {
     config(['activity.enabled' => false]);
     $user = User::factory()->create();

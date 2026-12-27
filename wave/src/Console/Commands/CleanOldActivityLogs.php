@@ -26,12 +26,6 @@ class CleanOldActivityLogs extends Command
      */
     public function handle(): int
     {
-        if (! config('activity.enabled', true)) {
-            $this->info('Activity logging is disabled.');
-
-            return self::SUCCESS;
-        }
-
         $days = $this->option('days') ?? config('activity.retention_days', 90);
 
         // A blank env value arrives as '', which must not become a cutoff of "now"
