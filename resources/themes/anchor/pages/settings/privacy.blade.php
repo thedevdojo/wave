@@ -44,7 +44,7 @@
                         ->default(false),
                     Toggle::make('allow_search_engines')
                         ->label('Allow Search Engine Indexing')
-                        ->helperText('Add noindex meta tag to prevent search engines from indexing your profile')
+                        ->helperText('Let search engines index your profile. When off, a noindex tag is added to the page')
                         ->default(true),
                 ])
                 ->statePath('data');

@@ -331,6 +331,14 @@ class User extends AuthUser implements FilamentUser, HasAvatar, JWTSubject
         return isset($keyValue->value) ? $keyValue->value : '';
     }
 
+    /**
+     * The user's saved privacy settings, with the configured defaults for anything not saved.
+     */
+    public function getPrivacySettings(): array
+    {
+        return array_merge(config('privacy.defaults', []), $this->privacy_settings ?? []);
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         if ($panel->getId() === 'admin' && auth()->user()->hasRole('admin')) {
