@@ -228,3 +228,31 @@ test('profile settings without a visibility key are treated as public', function
 
     $this->get('/profile/'.$user->username)->assertOk()->assertSee($user->email);
 });
+
+test('profile uses the configured privacy defaults when settings are not saved', function () {
+    config(['privacy.defaults' => [
+        'profile_visibility' => 'public',
+        'show_email' => true,
+        'allow_search_engines' => false,
+    ]]);
+
+    $user = User::factory()->create(['privacy_settings' => null]);
+
+    $this->get('/profile/'.$user->username)
+        ->assertOk()
+        ->assertSee($user->email)
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    config(['privacy.defaults.profile_visibility' => 'private']);
+
+    $this->get('/profile/'.$user->username)->assertNotFound();
+    $this->actingAs($user)->get('/profile/'.$user->username)->assertOk();
+});
+
+test('saved privacy settings take priority over the configured defaults', function () {
+    config(['privacy.defaults.profile_visibility' => 'private']);
+
+    $user = User::factory()->create(['privacy_settings' => ['profile_visibility' => 'public']]);
+
+    $this->get('/profile/'.$user->username)->assertOk();
+});

@@ -10,7 +10,7 @@
     render(function (View $view, string $username) {
         $user = config('wave.user_model')::where('username', $username)->first();
 
-        if (! $user || ($user->privacy_settings['allow_search_engines'] ?? true)) {
+        if (! $user || ($user->getPrivacySettings()['allow_search_engines'] ?? true)) {
             return $view;
         }
 
@@ -28,7 +28,7 @@
             $user = config('wave.user_model')::where('username', '=', $this->username)->with('roles')->firstOrFail();
             
             // Check privacy settings
-            $privacySettings = $user->privacy_settings ?? ['profile_visibility' => 'public'];
+            $privacySettings = $user->getPrivacySettings();
             
             // If profile is private and viewer is not the owner, abort
             if (($privacySettings['profile_visibility'] ?? 'public') === 'private' && (!auth()->check() || auth()->id() !== $user->id)) {
@@ -47,7 +47,7 @@
 <x-dynamic-component :component="((auth()->guest()) ? 'layouts.marketing' : 'layouts.app')" bodyClass="bg-zinc-50" :seo="$seo ?? null">
     @volt('wave.profile')
         @php
-            $privacySettings = $this->user->privacy_settings ?? ['allow_search_engines' => true, 'show_email' => false];
+            $privacySettings = $this->user->getPrivacySettings();
             // Only link web URLs, whatever was saved before validation was tightened.
             $socialLinks = array_filter($this->user->social_links ?? [], fn ($url) => is_string($url) && preg_match('#^https?://#i', $url));
         @endphp
