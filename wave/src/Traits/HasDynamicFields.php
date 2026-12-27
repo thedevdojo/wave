@@ -58,9 +58,15 @@ trait HasDynamicFields
         return $dynamicFields;
     }
 
-    private function saveDynamicFields($fields)
+    /**
+     * Save the custom profile fields and return the keys of the ones that changed.
+     */
+    private function saveDynamicFields($fields): array
     {
         $state = $this->form->getState();
+        $user = auth()->user();
+        $changes = [];
+
         foreach ($fields as $field) {
             $key = Str::slug($field['label']);
 
@@ -69,8 +75,19 @@ trait HasDynamicFields
                 if (is_array($state[$key])) {
                     $value = json_encode($state[$key]);
                 }
-                auth()->user()->setProfileKeyValue($key, $value, $field['type']);
+
+                $before = $user->profile($key);
+                $user->setProfileKeyValue($key, $value, $field['type']);
+
+                // leaving a field empty that had no value yet is not a change
+                $leftEmpty = $before === '' && ($state[$key] === false || blank($state[$key]));
+
+                if (! $leftEmpty && $user->profile($key) !== $before) {
+                    $changes[] = $key;
+                }
             }
         }
+
+        return $changes;
     }
 }

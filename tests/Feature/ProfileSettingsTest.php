@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Volt\Volt;
+use Wave\ActivityLog;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -141,3 +142,53 @@ it('keeps profile text that happens to look like JSON as text', function (string
 
     expect($user->fresh()->profile('about'))->toBe($text);
 })->with(['true', '1e3', '1.50', '"quoted"']);
+
+it('logs changes to the custom profile fields', function () {
+    $user = ($this->makeUser)();
+    $user->setProfileKeyValue('about', 'Old text', 'Textarea');
+
+    ($this->saveProfile)($user, ['name' => 'New Name', 'about' => 'New text'])->assertHasNoErrors();
+    ($this->saveProfile)($user->fresh(), ['about' => 'Newer text'])->assertHasNoErrors();
+
+    $logs = ActivityLog::where('action', 'profile_updated')->orderBy('id')->get();
+
+    expect($logs->pluck('metadata.changed_fields')->all())->toBe([['name', 'about'], ['about']]);
+
+    $this->get('/settings/activity')->assertOk()->assertSee('Profile updated: about');
+});
+
+it('does not log a profile update when nothing changed', function () {
+    config(['profile.fields.skills' => ['label' => 'Skills', 'type' => 'TagsInput', 'rules' => '']]);
+
+    $user = ($this->makeUser)();
+    $user->setProfileKeyValue('about', 'Same text', 'Textarea');
+    $user->setProfileKeyValue('skills', json_encode(['php', 'css']), 'TagsInput');
+
+    ($this->saveProfile)($user, ['about' => 'Same text'])->assertHasNoErrors();
+
+    expect($user->fresh()->profile('skills'))->toBe('["php","css"]');
+    expect(ActivityLog::where('action', 'profile_updated')->count())->toBe(0);
+});
+
+it('does not log custom profile fields that were left empty', function () {
+    config(['profile.fields' => [
+        ['label' => 'About', 'type' => 'Textarea', 'rules' => ''],
+        ['label' => 'Skills', 'type' => 'TagsInput', 'rules' => ''],
+        ['label' => 'Available', 'type' => 'Toggle', 'rules' => ''],
+    ]]);
+
+    $user = ($this->makeUser)();
+
+    $this->actingAs($user);
+    Volt::test('settings.profile')->call('save')->assertHasNoErrors();
+    expect(ActivityLog::where('action', 'profile_updated')->count())->toBe(0);
+
+    $this->actingAs($user->fresh());
+    Volt::test('settings.profile')->set('data.available', true)->set('data.skills', ['php'])->call('save')->assertHasNoErrors();
+
+    $this->actingAs($user->fresh());
+    Volt::test('settings.profile')->set('data.available', false)->call('save')->assertHasNoErrors();
+
+    expect(ActivityLog::where('action', 'profile_updated')->orderBy('id')->get()->pluck('metadata.changed_fields')->all())
+        ->toBe([['skills', 'available'], ['available']]);
+});

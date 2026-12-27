@@ -127,7 +127,7 @@
 		}
 		$user->save();
 		$fieldsToSave = config('profile.fields');
-		$this->saveDynamicFields($fieldsToSave);
+		$changes = array_merge($changes, $this->saveDynamicFields($fieldsToSave));
 		
 		// Log the profile update
 		if(!empty($changes)) {
