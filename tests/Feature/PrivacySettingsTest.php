@@ -256,3 +256,14 @@ test('saved privacy settings take priority over the configured defaults', functi
 
     $this->get('/profile/'.$user->username)->assertOk();
 });
+
+test('a private profile and a missing profile give the same 404 response', function () {
+    config(['app.debug' => false]);
+
+    $user = User::factory()->create(['privacy_settings' => ['profile_visibility' => 'private']]);
+
+    $private = $this->getJson('/profile/'.$user->username)->assertNotFound();
+    $missing = $this->getJson('/profile/no-such-user')->assertNotFound();
+
+    expect($missing->json())->toBe($private->json());
+});

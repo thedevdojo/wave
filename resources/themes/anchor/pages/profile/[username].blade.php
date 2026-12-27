@@ -25,8 +25,11 @@
         #[Computed]
         public function user()
         {
-            $user = config('wave.user_model')::where('username', '=', $this->username)->with('roles')->firstOrFail();
-            
+            $user = config('wave.user_model')::where('username', '=', $this->username)->with('roles')->first();
+
+            // Same 404 as a private profile, so the response doesn't tell which usernames exist
+            abort_if(! $user, 404);
+
             // Check privacy settings
             $privacySettings = $user->getPrivacySettings();
             
