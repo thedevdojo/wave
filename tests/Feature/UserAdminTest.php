@@ -82,6 +82,7 @@ it('does not count deleted users on the admin dashboard', function () {
     User::factory()->create();
 
     Livewire::test(DashboardWidget::class)
+        ->assertSeeInOrder(['User Accounts', 'Subscribers', 'Blog Posts', 'Pages', 'Welcome to your Admin Dashboard'])
         ->assertSeeHtml('>'.User::count().'</div>')
         ->assertDontSeeHtml('>'.User::withTrashed()->count().'</div>');
 });
