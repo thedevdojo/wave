@@ -1,12 +1,12 @@
-<x-filament-widgets::widget class="gap-5 fi-filament-info-widget">
-    <section class="flex flex-col gap-5 mb-5 space-x-5 w-full xl:flex-row">
-        <x-filament::section class="w-full">
-            <div class="flex gap-x-3 items-center w-full">
-                <div class="flex-1">
-                    <a href="/" rel="noopener noreferrer" target="_blank"><x-logo class="w-auto h-6"></x-logo></a>
+<x-filament-widgets::widget class="grid min-w-0 grid-cols-1 gap-3 sm:gap-5">
+    <section class="grid min-w-0 grid-cols-1 gap-3 sm:gap-5 xl:grid-cols-2">
+        <x-filament::section class="min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0 wrap-anywhere">
+                    <a href="/" rel="noopener noreferrer" target="_blank"><x-logo class="h-6 w-auto max-w-full text-gray-950 dark:text-white"></x-logo></a>
                     <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">{{ wave_version() }}</p>
                 </div>
-                <div class="flex flex-col gap-y-1 items-end">
+                <div class="ml-auto flex flex-col items-end gap-y-1">
                     <x-filament::link color="gray" href="https://wave.devdojo.com/docs" icon="heroicon-m-book-open" icon-alias="panels::widgets.filament-info.open-documentation-button" rel="noopener noreferrer" target="_blank">
                         {{ __('filament-panels::widgets/filament-info-widget.actions.open_documentation.label') }}
                     </x-filament::link>
@@ -17,72 +17,46 @@
                 </div>
             </div>
         </x-filament::section>
-        <x-filament::section class="w-full">
-            <div class="flex gap-x-3 items-center w-full">
-                <div class="flex-1">
-                    <h2 class="grid flex-1 text-base font-semibold leading-6 text-gray-950 dark:text-white">Welcome to the Wave Admin</h2>
+        <x-filament::section class="min-w-0">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 wrap-anywhere">
+                    <h2 class="text-base font-semibold leading-6 text-gray-950 dark:text-white">Welcome to the Wave Admin</h2>
                     <p class="text-sm text-gray-500 dark:text-gray-400"><span class="font-medium text-blue-600">Active Theme: </span>{{ \Wave\Theme::where('active', 1)->first()->name }}</p>
                 </div>
-                <x-filament::button color="gray" icon="heroicon-m-arrow-top-right-on-square" icon-alias="panels::widgets.account.logout-button" labeled-from="sm" tag="a" type="submit" href="/" target="_blank">
-                    Visit your Site
-                </x-filament::button>
+                <div class="shrink-0 px-2 sm:px-0">
+                    <x-filament::button color="gray" icon="heroicon-m-arrow-top-right-on-square" icon-alias="panels::widgets.account.logout-button" labeled-from="sm" tag="a" type="submit" href="/" target="_blank">
+                        Visit your Site
+                    </x-filament::button>
+                </div>
             </div>
         </x-filament::section>
     </section>
-    <section class="flex gap-5 mb-5">
-        <section class="flex flex-col gap-5 items-center w-full xl:flex-row">
-            <x-filament::section class="w-full">
-                <div class="flex gap-x-5 items-center">
-                    <div class="flex-">
-                        <x-phosphor-users-duotone class="h-10 text-blue-600 fill-current" />
-                    </div>
-                    <div class="flex flex-col w-full">
-                        <div class="mt-1 text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-200">{{ config('wave.user_model')::count() }}</div>
-                    </div>
+
+    @php
+        $stats = [
+            ['User Accounts', 'phosphor-users-duotone', config('wave.user_model')::count()],
+            ['Subscribers', 'phosphor-credit-card-duotone', \Wave\Subscription::where('status', 'active')->count()],
+            ['Blog Posts', 'phosphor-pencil-line-duotone', \Wave\Post::count()],
+            ['Pages', 'phosphor-file-text-duotone', \Wave\Page::count()],
+        ];
+    @endphp
+
+    <section aria-label="Site statistics" class="grid min-w-0 auto-rows-fr grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+        @foreach ($stats as [$label, $icon, $count])
+            <x-filament::section compact class="min-w-0">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-4">
+                    <x-dynamic-component :component="$icon" class="size-7 shrink-0 fill-current text-blue-600 dark:text-blue-400 sm:size-10" aria-hidden="true" />
+                    <div class="min-w-0 text-2xl font-semibold tracking-tight tabular-nums text-gray-900 dark:text-gray-200 wrap-anywhere">{{ $count }}</div>
                 </div>
-                <div class="mt-2 text-xs font-medium text-gray-500 truncate">User Accounts</div>
+                <div class="mt-2 text-xs font-medium text-gray-500 dark:text-gray-400 wrap-anywhere">{{ $label }}</div>
             </x-filament::section>
-            <x-filament::section class="w-full">
-                <div class="flex gap-x-5 items-center">
-                    <div class="flex-">
-                        <x-phosphor-credit-card-duotone class="h-10 text-blue-600 fill-current" />
-                    </div>
-                    <div class="flex flex-col w-full">
-                        <div class="mt-1 text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-200">{{ \Wave\Subscription::where('status', 'active')->count() }}</div>
-                    </div>
-                </div>
-                <div class="mt-2 text-xs font-medium text-gray-500 truncate">Subscribers</div>
-            </x-filament::section>
-        </section>
-        <section class="flex flex-col gap-5 items-center w-full xl:flex-row">
-            <x-filament::section class="w-full">
-                <div class="flex gap-x-5 items-center">
-                    <div class="hidden lg:inline">
-                        <x-phosphor-pencil-line-duotone class="h-10 text-blue-600 fill-current" />
-                    </div>
-                    <div class="flex flex-col w-full">
-                        <div class="mt-1 text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-200">{{ \Wave\Post::count() }}</div>
-                    </div>
-                </div>
-                <div class="mt-2 text-xs font-medium text-gray-500 truncate">Total Post Articles</div>
-            </x-filament::section>
-            <x-filament::section class="w-full">
-                <div class="flex gap-x-5 items-center">
-                    <div class="flex-">
-                        <x-phosphor-file-text-duotone class="h-10 text-blue-600 fill-current" />
-                    </div>
-                    <div class="flex flex-col w-full">
-                        <div class="mt-1 text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-200">{{ \Wave\Page::count() }}</div>
-                    </div>
-                </div>
-                <div class="mt-2 text-xs font-medium text-gray-500 truncate">Total Pages</div>
-            </x-filament::section>
-        </section>
+        @endforeach
     </section>
-    <x-filament::section>
-        <div class="flex flex-col relative gap-x-3 justify-center space-y-2 items-center min-h-[400px] w-full ">
-            <p class="text-center text-gray-400 dark:text-gray-500">Welcome to your Admin Dashboard. Modify this page at:</p> 
-            <code class="px-2 py-1 text-xs text-center text-gray-500 rounded-lg dark:text-gray-400 bg-stone-200 dark:bg-stone-800">resources/views/filament/widgets/dashboard-placeholder-widget.blade.php</code>
+
+    <x-filament::section class="min-w-0">
+        <div class="flex min-h-40 flex-col items-center justify-center gap-2 text-center sm:min-h-[400px]">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Welcome to your Admin Dashboard. Modify this page at:</p>
+            <code class="max-w-full rounded-lg bg-stone-200 px-2 py-1 text-xs text-gray-600 wrap-anywhere dark:bg-stone-800 dark:text-gray-300">resources/<wbr>views/<wbr>filament/<wbr>widgets/<wbr>dashboard-widget.blade.php</code>
         </div>
     </x-filament::section>
 </x-filament-widgets::widget>
